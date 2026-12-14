@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { storefrontContent } from '@/lib/course-content';
 import { createOrder, findOpenOrderBySession, patchOrder } from '@/lib/orders/store';
 import { createPaymegateOrder } from '@/lib/payments/paymegate';
+import { enforceRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,13 @@ const Body = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = await enforceRateLimit(req, {
+      namespace: 'create-order',
+      maxRequests: 20,
+      windowSeconds: 600,
+    });
+    if (rateLimited) return rateLimited;
+
     const parsed = Body.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) {
       return NextResponse.json(

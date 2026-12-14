@@ -173,4 +173,4 @@ export async function POST(req: NextRequest) {
     newlyIssued: created,
     orderId: order.id,
   });
-    }
+}

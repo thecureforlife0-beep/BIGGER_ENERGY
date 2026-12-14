@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { verifyTokenOnServer } from '@/lib/server-auth';
+import { enforceRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,13 @@ const RequestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const rateLimited = await enforceRateLimit(req, {
+    namespace: 'verify-code',
+    maxRequests: 20,
+    windowSeconds: 600,
+  });
+  if (rateLimited) return rateLimited;
+
   const body = await req.json().catch(() => null);
   const parsed = RequestSchema.safeParse(body);
 

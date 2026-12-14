@@ -97,8 +97,16 @@ export async function POST(req: NextRequest) {
     orderId = order.id;
   }
 
+  const activeOrderId = orderId;
+
+  if (amountUsd < PRODUCT.priceUsd - 0.05) {
+    await patchOrder(activeOrderId, { status: 'manual_review' });
+    await markEventDone(paymentId);
+    return NextResponse.json({ error: 'amount_mismatch', amountUsd }, { status: 409 });
+  }
+
   // Mark order paid
-  await patchOrder(orderId, {
+  await patchOrder(activeOrderId, {
     status: 'paid',
     email,
     paymentId,

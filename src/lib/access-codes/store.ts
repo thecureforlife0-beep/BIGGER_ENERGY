@@ -166,4 +166,4 @@ export async function redeemAccessCode(rawInput: string, buyerEmail?: string): P
     orderId: order.id,
     courseId,
   };
-  }
+}
