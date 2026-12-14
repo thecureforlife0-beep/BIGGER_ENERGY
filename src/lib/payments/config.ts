@@ -2,11 +2,17 @@ import { storefrontContent } from '@/lib/course-content';
 import type { PaymentConfig, PaymentProviderOption, ActiveProviderMode } from './types';
 
 const rawMode = (
-  process.env.NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER ??
-  (process.env.PAYMEGATE_CHECKOUT_URL || process.env.PAYMEGATE_API_KEY ? 'both' : 'blunt')
+  process.env.NEXT_PUBLIC_ACTIVE_PAYMENT_PROVIDER ?? 'blunt_and_whop'
 ).toLowerCase();
+
 const activeMode: ActiveProviderMode =
-  rawMode === 'provider_b' || rawMode === 'both' ? rawMode : 'blunt';
+  rawMode === 'blunt' ||
+  rawMode === 'whop' ||
+  rawMode === 'blunt_and_whop' ||
+  rawMode === 'provider_b' ||
+  rawMode === 'both'
+    ? rawMode
+    : 'blunt_and_whop';
 
 const rawChains = process.env.NEXT_PUBLIC_BLUNT_ACCEPTED_CHAINS ?? 'base,sol';
 const acceptedChains = rawChains.split(',').map((s) => s.trim()).filter(Boolean);
@@ -25,12 +31,19 @@ export const paymentConfig: PaymentConfig = {
   productPriceUsd: storefrontContent.product.priceUsd,
   productCurrency: 'USD',
   blunt: {
-    enabled: activeMode === 'blunt' || activeMode === 'both',
+    enabled: activeMode === 'blunt' || activeMode === 'blunt_and_whop' || activeMode === 'both',
     merchantId: process.env.NEXT_PUBLIC_BLUNT_MERCHANT_ID ?? 'ed70a7cd-999a-46ac-8b3e-3c48c1cdafe6',
     publicKey: process.env.NEXT_PUBLIC_BLUNT_PUBLIC_KEY ?? '',
     mode: process.env.NEXT_PUBLIC_BLUNT_MODE === 'live' ? 'live' : 'test',
     paymentUrl: storefrontContent.product.paymentUrl,
     acceptedChains,
+  },
+  whop: {
+    enabled: activeMode === 'whop' || activeMode === 'blunt_and_whop' || activeMode === 'both',
+    name: 'Whop Pass',
+    badge: 'Cards · Apple Pay · Google Pay · M-Pesa',
+    rails: 'Instant Access Code Delivery',
+    checkoutUrl: storefrontContent.product.whopCheckoutUrl,
   },
   providerB: {
     enabled: activeMode === 'provider_b' || activeMode === 'both',
@@ -52,19 +65,6 @@ export const paymentConfig: PaymentConfig = {
 export function getAvailablePaymentProviders(): PaymentProviderOption[] {
   const options: PaymentProviderOption[] = [];
 
-  // Paymegate (provider_b) is Primary by default when enabled alongside Blunt.cash
-  if (paymentConfig.providerB.enabled && paymentConfig.providerB.paymentUrl) {
-    options.push({
-      id: 'provider_b',
-      name: paymentConfig.providerB.name,
-      badge: paymentConfig.providerB.badge,
-      chains: paymentConfig.providerB.chains,
-      checkoutUrl: paymentConfig.providerB.paymentUrl,
-      isPrimary: activeMode !== 'blunt',
-    });
-  }
-
-  // Blunt.cash is Secondary direct crypto rail (or Primary only if activeMode === 'blunt')
   if (paymentConfig.blunt.enabled) {
     options.push({
       id: 'blunt',
@@ -72,7 +72,29 @@ export function getAvailablePaymentProviders(): PaymentProviderOption[] {
       badge: 'Direct Crypto Checkout',
       chains: 'Arbitrum · Base · Solana · ETH',
       checkoutUrl: paymentConfig.blunt.paymentUrl,
-      isPrimary: activeMode === 'blunt',
+      isPrimary: activeMode === 'blunt' || activeMode === 'blunt_and_whop',
+    });
+  }
+
+  if (paymentConfig.whop.enabled && paymentConfig.whop.checkoutUrl) {
+    options.push({
+      id: 'whop',
+      name: paymentConfig.whop.name,
+      badge: paymentConfig.whop.badge,
+      chains: paymentConfig.whop.rails,
+      checkoutUrl: paymentConfig.whop.checkoutUrl,
+      isPrimary: activeMode === 'whop',
+    });
+  }
+
+  if (paymentConfig.providerB.enabled && paymentConfig.providerB.paymentUrl) {
+    options.push({
+      id: 'provider_b',
+      name: paymentConfig.providerB.name,
+      badge: paymentConfig.providerB.badge,
+      chains: paymentConfig.providerB.chains,
+      checkoutUrl: paymentConfig.providerB.paymentUrl,
+      isPrimary: activeMode === 'provider_b',
     });
   }
 

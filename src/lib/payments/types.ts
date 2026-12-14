@@ -1,6 +1,6 @@
-export type PaymentProviderId = 'blunt' | 'provider_b';
+export type PaymentProviderId = 'blunt' | 'whop' | 'provider_b';
 
-export type ActiveProviderMode = 'blunt' | 'provider_b' | 'both';
+export type ActiveProviderMode = 'blunt' | 'whop' | 'blunt_and_whop' | 'provider_b' | 'both';
 
 export interface PaymentProviderOption {
   id: PaymentProviderId;
@@ -22,6 +22,13 @@ export interface PaymentConfig {
     mode: 'live' | 'test';
     paymentUrl: string;
     acceptedChains: string[];
+  };
+  whop: {
+    enabled: boolean;
+    name: string;
+    badge: string;
+    rails: string;
+    checkoutUrl: string;
   };
   providerB: {
     enabled: boolean;
