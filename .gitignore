@@ -7,3 +7,4 @@ node_modules/
 preview/
 *.zip
 .DS_Store
+whop-access-codes*
