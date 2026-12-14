@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { redis } from '@/lib/redis';
@@ -16,8 +17,11 @@ const FulfillmentRequest = z.object({
 export async function POST(request: NextRequest) {
   try {
     const internalSecret = process.env.INTERNAL_FULFILLMENT_SECRET || process.env.EGGPLANT_METHOD_INTERNAL_SECRET_KEY;
-    const authHeader = request.headers.get('authorization');
-    if (!internalSecret || authHeader !== `Bearer ${internalSecret}`) {
+    const authHeader = request.headers.get('authorization') ?? '';
+    const expectedHeader = internalSecret ? `Bearer ${internalSecret}` : '';
+    const a = Buffer.from(authHeader, 'utf8');
+    const b = Buffer.from(expectedHeader, 'utf8');
+    if (!internalSecret || a.length !== b.length || !timingSafeEqual(a, b)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
