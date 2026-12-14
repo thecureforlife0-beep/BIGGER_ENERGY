@@ -21,7 +21,17 @@ export interface DispatchEmailResult {
   provider: 'gmail_smtp' | 'custom_smtp' | 'brevo_api' | 'resend' | 'dev_log';
 }
 
+export function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function buildAccessEmailHtml(accessUrl: string, introText?: string): string {
+  const safeUrl = /^https?:\/\//i.test(accessUrl) ? escapeHtml(accessUrl) : '#';
   const intro =
     introText ||
     'Your transaction confirmed. Click below to enter the private student portal and stream your lesson.';
@@ -34,7 +44,7 @@ export function buildAccessEmailHtml(accessUrl: string, introText?: string): str
           <p style="font-size: 15px; line-height: 1.6; color: #555; margin: 0 0 24px 0;">
             ${intro}
           </p>
-          <a href="${accessUrl}" style="display: inline-block; background-color: #8bcf22; color: #000; font-weight: 700; text-decoration: none; padding: 18px 40px; border-radius: 9999px; font-size: 15px;">
+          <a href="${safeUrl}" style="display: inline-block; background-color: #8bcf22; color: #000; font-weight: 700; text-decoration: none; padding: 18px 40px; border-radius: 9999px; font-size: 15px;">
             Open Private Lesson
           </a>
           <p style="margin: 32px 0 0 0; font-size: 12px; color: #888; border-top: 1px solid #eee; padding-top: 16px;">
