@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 import { PRODUCT, BLUNT } from '@/lib/blunt/config';
 import { createOrder, findOpenOrderBySession } from '@/lib/orders/store';
+import { enforceRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,13 @@ const Body = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = await enforceRateLimit(req, {
+      namespace: 'create-order',
+      maxRequests: 20,
+      windowSeconds: 600,
+    });
+    if (rateLimited) return rateLimited;
+
     const parsed = Body.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) {
       return NextResponse.json({ error: 'invalid_request' }, { status: 400 });
