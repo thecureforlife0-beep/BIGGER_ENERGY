@@ -1,5 +1,5 @@
 import React from 'react';
-import { Instagram } from 'lucide-react';
+import { Instagram, KeyRound } from 'lucide-react';
 import { storefrontContent } from '@/lib/course-content';
 
 export function AccessDenied({ reason }: { reason: string | null }) {
@@ -23,8 +23,15 @@ export function AccessDenied({ reason }: { reason: string | null }) {
         </p>
         <div className="mt-7 flex flex-col gap-3">
           <a
+            href="/?redeem=1"
+            className="inline-flex h-[64px] sm:h-[68px] items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-8 text-base font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
+          >
+            <KeyRound size={18} />
+            <span>Enter Whop Access Code</span>
+          </a>
+          <a
             href="/"
-            className="inline-flex h-[64px] sm:h-[68px] items-center justify-center rounded-full bg-[var(--accent)] px-8 text-base font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
+            className="inline-flex h-[56px] items-center justify-center rounded-full border border-[var(--line)] bg-[var(--background)] px-6 text-sm font-bold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
           >
             Back To Home
           </a>

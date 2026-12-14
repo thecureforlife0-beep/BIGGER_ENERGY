@@ -8,15 +8,18 @@ import {
   ExternalLink,
   Flame,
   Instagram,
+  KeyRound,
   LockKeyhole,
   Mail,
   Play,
   ShieldCheck,
   Star,
+  Ticket,
   UserCheck,
   Zap,
 } from 'lucide-react';
 import { CheckoutSheet } from './checkout/CheckoutSheet';
+import type { SheetTab } from './AntechamberModal';
 import { TeaserVideoPlayer } from './TeaserVideoPlayer';
 import { storefrontContent } from '@/lib/course-content';
 
@@ -45,8 +48,19 @@ const methodSteps = [
   },
 ];
 
-export function UnpurchasedHomepage() {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
+interface UnpurchasedHomepageProps {
+  autoOpenRedeem?: boolean;
+  initialCode?: string;
+}
+
+export function UnpurchasedHomepage({
+  autoOpenRedeem = false,
+  initialCode = '',
+}: UnpurchasedHomepageProps = {}) {
+  const [isSheetOpen, setIsSheetOpen] = useState(autoOpenRedeem || Boolean(initialCode));
+  const [sheetTab, setSheetTab] = useState<SheetTab>(
+    autoOpenRedeem || Boolean(initialCode) ? 'redeem' : 'pay',
+  );
   const [heroIndex, setHeroIndex] = useState(0);
 
   // Cycle through the 4 hero images every 1.2 seconds as mandated
@@ -57,12 +71,24 @@ export function UnpurchasedHomepage() {
     return () => clearInterval(timer);
   }, []);
 
-  const openCheckout = useCallback(() => setIsSheetOpen(true), []);
+  const openCheckout = useCallback(() => {
+    setSheetTab('pay');
+    setIsSheetOpen(true);
+  }, []);
+  const openRedeem = useCallback(() => {
+    setSheetTab('redeem');
+    setIsSheetOpen(true);
+  }, []);
   const closeCheckout = useCallback(() => setIsSheetOpen(false), []);
 
   return (
     <>
-      <CheckoutSheet isOpen={isSheetOpen} onClose={closeCheckout} />
+      <CheckoutSheet
+        isOpen={isSheetOpen}
+        onClose={closeCheckout}
+        initialTab={sheetTab}
+        initialCode={initialCode}
+      />
 
       <main className="w-full overflow-x-hidden bg-[var(--background)] pb-20 text-[var(--foreground)]">
         {/* =========================================================================
@@ -160,14 +186,35 @@ export function UnpurchasedHomepage() {
                 </a>
 
                 <a
-                  href={storefrontContent.product.instagramUrl}
+                  href={storefrontContent.product.whopCheckoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]"
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/85 py-2.5 px-4 text-xs font-bold text-[var(--foreground)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98]"
                 >
-                  <Instagram size={12} />
-                  <span>Can&apos;t pay? DM {storefrontContent.product.instagramHandle}</span>
+                  <Ticket size={14} className="text-[var(--accent-strong)]" />
+                  <span>No crypto? Get Whop Access Code</span>
+                  <ArrowUpRight size={14} strokeWidth={2.4} />
                 </a>
+
+                <div className="flex items-center justify-between px-2 text-[11px] font-semibold text-[var(--muted)]">
+                  <button
+                    type="button"
+                    onClick={openRedeem}
+                    className="inline-flex items-center gap-1 text-[var(--accent-strong)] transition hover:underline"
+                  >
+                    <KeyRound size={12} />
+                    <span>Enter Access Code</span>
+                  </button>
+                  <a
+                    href={storefrontContent.product.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 transition hover:text-[var(--accent-strong)]"
+                  >
+                    <Instagram size={12} />
+                    <span>DM {storefrontContent.product.instagramHandle}</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -243,8 +290,16 @@ export function UnpurchasedHomepage() {
                     <Zap size={20} fill="currentColor" />
                     <span>Unlock Full Video (${storefrontContent.product.priceUsd.toFixed(2)})</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={openRedeem}
+                    className="mt-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 text-xs font-bold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                  >
+                    <KeyRound size={15} className="text-[var(--accent-strong)]" />
+                    <span>Have a Whop Access Code? Enter Code</span>
+                  </button>
                   <p className="mt-3 text-center text-xs text-[var(--muted)]">
-                    Cards, Apple Pay, Google Pay &amp; Crypto · Instant delivery to your email.
+                    Pay with Crypto, or grab a $22.30 Access Code on Whop (Card, Apple Pay, Google Pay, M-Pesa).
                   </p>
                 </div>
               </div>
@@ -482,17 +537,38 @@ export function UnpurchasedHomepage() {
                   <span>Pay Direct Crypto</span>
                   <ArrowUpRight size={18} strokeWidth={2.4} />
                 </a>
+
+                <a
+                  href={storefrontContent.product.whopCheckoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-8 text-base font-extrabold text-[var(--foreground)] transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:w-auto"
+                >
+                  <Ticket size={18} className="text-[var(--accent-strong)]" />
+                  <span>Get Whop Code</span>
+                  <ArrowUpRight size={18} strokeWidth={2.4} />
+                </a>
               </div>
 
-              <a
-                href={storefrontContent.product.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]"
-              >
-                <Instagram size={13} />
-                <span>Can&apos;t pay with crypto or card? DM {storefrontContent.product.instagramHandle}</span>
-              </a>
+              <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[var(--muted)]">
+                <button
+                  type="button"
+                  onClick={openRedeem}
+                  className="inline-flex items-center gap-1.5 text-[var(--accent-strong)] transition hover:underline"
+                >
+                  <KeyRound size={13} />
+                  <span>Already have a Whop code? Enter it here</span>
+                </button>
+                <a
+                  href={storefrontContent.product.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 transition hover:text-[var(--accent-strong)]"
+                >
+                  <Instagram size={13} />
+                  <span>Need help? DM {storefrontContent.product.instagramHandle}</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
