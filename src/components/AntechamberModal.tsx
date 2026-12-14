@@ -67,6 +67,15 @@ export const AntechamberModal = ({
     }
   }, [isOpen, initialTab, initialCode]);
 
+  useEffect(() => {
+    if (isOpen && activeTab === 'redeem') {
+      const timer = window.setTimeout(() => {
+        document.getElementById('whop-access-code')?.focus();
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+  }, [isOpen, activeTab]);
+
   const handleRedeemCode = async (event: React.FormEvent) => {
     event.preventDefault();
     if (redeemLoading) return;
@@ -309,9 +318,52 @@ export const AntechamberModal = ({
 
             {activeTab === 'pay' ? (
               <>
-                {/* 1. CRYPTO CHECKOUT (BLUNT.CASH) */}
-                {bluntProvider && (
+                {/* 1. WHOP.COM ACCESS CODE CHECKOUT (HUGE PRIMARY NON-CRYPTO RAIL) */}
+                {(whopProvider || storefrontContent.product.whopCheckoutUrl) && (
                   <div className="mt-5 rounded-3xl border border-[var(--line)] bg-[var(--background)] p-5 text-left sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1 text-[11px] font-bold text-[var(--accent-strong)]">
+                        <Ticket size={13} />
+                        {whopProvider?.badge || 'Cards · Apple Pay · Google Pay · M-Pesa'}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[var(--muted)]">
+                        Via Whop.com
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-xl font-extrabold tracking-tight text-[var(--foreground)] sm:text-2xl">
+                      Get Access via Whop.com
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
+                      Can&apos;t pay with crypto? Pay ${storefrontContent.product.priceUsd.toFixed(2)} securely on Whop with Card, Apple Pay, Google Pay, or M-Pesa, grab your VIP access code, and paste it right back here.
+                    </p>
+
+                    <a
+                      href={whopProvider?.checkoutUrl || storefrontContent.product.whopCheckoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 flex h-[74px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-7 text-center text-base font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] sm:h-[80px] sm:text-lg"
+                    >
+                      <Ticket size={20} strokeWidth={2.4} />
+                      <span>Get Access via Whop · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
+                      <ExternalLink size={19} strokeWidth={2.4} />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('redeem')}
+                      className="mt-3 flex h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 text-xs font-bold text-[var(--accent-strong)] transition-colors hover:border-[var(--accent)] sm:text-sm"
+                    >
+                      <KeyRound size={14} />
+                      <span>Already got your Whop code? Enter it here</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
+                )}
+
+                {/* 2. CRYPTO CHECKOUT (BLUNT.CASH) */}
+                {bluntProvider && (
+                  <div className="mt-4 rounded-3xl border border-[var(--line)] bg-[var(--background)] p-5 text-left sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1 text-[11px] font-bold text-[var(--accent-strong)]">
                         <Zap size={13} className="fill-current" />
@@ -327,68 +379,15 @@ export const AntechamberModal = ({
                       Pay Direct Crypto
                     </h3>
 
-                    <div className="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold text-[var(--muted)]">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1">
-                        <Check size={12} strokeWidth={2.8} className="text-[var(--accent-strong)]" />
-                        Full Digital Video
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1">
-                        <Check size={12} strokeWidth={2.8} className="text-[var(--accent-strong)]" />
-                        Instant Unlock
-                      </span>
-                    </div>
-
                     <a
                       href={bluntProvider.checkoutUrl || storefrontContent.product.paymentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 flex h-[68px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-7 text-center text-base font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] sm:h-[74px] sm:text-lg"
+                      className="mt-4 flex h-[64px] w-full items-center justify-center gap-3 rounded-full border border-[var(--line)] bg-[var(--surface)] px-7 text-center text-base font-extrabold tracking-tight text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:h-[68px]"
                     >
                       <span>Pay Direct Crypto · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
-                      <ExternalLink size={19} strokeWidth={2.4} />
+                      <ExternalLink size={18} strokeWidth={2.4} />
                     </a>
-                  </div>
-                )}
-
-                {/* 2. WHOP.COM ACCESS CODE CHECKOUT (FOR NON-CRYPTO BUYERS) */}
-                {(whopProvider || storefrontContent.product.whopCheckoutUrl) && (
-                  <div className="mt-4 rounded-3xl border border-[var(--line)] bg-[var(--background)] p-5 text-left sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-3 py-1 text-[11px] font-bold text-[var(--accent-strong)]">
-                        <Ticket size={13} />
-                        {whopProvider?.badge || 'Cards · Apple Pay · Google Pay · M-Pesa'}
-                      </span>
-                      <span className="text-[11px] font-semibold text-[var(--muted)]">
-                        Via Whop.com
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-lg font-bold text-[var(--foreground)]">
-                      Can&apos;t pay with crypto? Get an Access Code
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-                      Pay ${storefrontContent.product.priceUsd.toFixed(2)} securely on Whop.com with Card, Apple Pay, Google Pay, or M-Pesa, grab your VIP access code, and enter it right here to stream the full video.
-                    </p>
-
-                    <a
-                      href={whopProvider?.checkoutUrl || storefrontContent.product.whopCheckoutUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 flex h-[60px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 text-sm font-extrabold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:text-base"
-                    >
-                      <span>Get Access Code on Whop · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
-                      <ExternalLink size={17} strokeWidth={2.2} />
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('redeem')}
-                      className="mt-3 flex w-full items-center justify-center gap-1.5 text-xs font-bold text-[var(--accent-strong)] transition hover:underline"
-                    >
-                      <KeyRound size={13} />
-                      <span>Already got your code from Whop? Enter it here</span>
-                      <ArrowRight size={13} />
-                    </button>
                   </div>
                 )}
 
@@ -525,7 +524,7 @@ export const AntechamberModal = ({
                 <button
                   type="submit"
                   disabled={redeemLoading}
-                  className="mt-4 flex h-[68px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-7 text-base font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] disabled:cursor-not-allowed disabled:opacity-60 sm:h-[74px] sm:text-lg"
+                  className="mt-4 flex h-[72px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-7 text-base font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] disabled:cursor-not-allowed disabled:opacity-60 sm:h-[78px] sm:text-lg"
                 >
                   {redeemLoading ? (
                     <>
@@ -544,36 +543,28 @@ export const AntechamberModal = ({
                   href={whopProvider?.checkoutUrl || storefrontContent.product.whopCheckoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]"
+                  className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 text-xs font-extrabold text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent-strong)] sm:text-sm"
                 >
-                  <span>Don&apos;t have a code yet? Get one on Whop (${storefrontContent.product.priceUsd.toFixed(2)})</span>
-                  <ExternalLink size={12} />
+                  <Ticket size={15} className="text-[var(--accent-strong)]" />
+                  <span>Need a code? Get Access via Whop (${storefrontContent.product.priceUsd.toFixed(2)})</span>
+                  <ExternalLink size={14} />
                 </a>
               </form>
             )}
 
-            {/* ANTI-CHURN ESCAPE HATCH: DM ON INSTAGRAM */}
-            <a
-              href={storefrontContent.product.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3.5 flex items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--background)] px-4 py-3.5 text-left transition-colors duration-200 hover:border-[var(--accent)]"
-            >
-              <div className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[var(--accent-strong)]">
-                  <Instagram size={17} strokeWidth={2} />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[var(--foreground)]">
-                    Can&apos;t pay? DM {storefrontContent.product.instagramHandle}
-                  </p>
-                  <p className="text-[11px] text-[var(--muted)]">
-                    Need help with crypto, Whop, or your access code? Message us on Instagram.
-                  </p>
-                </div>
-              </div>
-              <ExternalLink size={15} className="shrink-0 text-[var(--muted)]" />
-            </a>
+            {/* Quiet Instagram Support Link (no giant banner directly under submit) */}
+            <div className="mt-4 flex items-center justify-center">
+              <a
+                href={storefrontContent.product.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent-strong)]"
+              >
+                <Instagram size={13} />
+                <span>Need help? DM {storefrontContent.product.instagramHandle} on Instagram</span>
+                <ExternalLink size={12} />
+              </a>
+            </div>
 
             <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--muted)]/75">
               Private access for purchaser only — do not share or redistribute. Digital entertainment &amp; personal-development experience; not medical, psychological, financial, or professional advice.

@@ -149,11 +149,11 @@ export function UnpurchasedHomepage({
               </div>
 
               {/* Right Single Unified Primary CTA */}
-              <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[320px]">
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-[360px]">
                 <button
                   type="button"
                   onClick={openCheckout}
-                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-8 sm:px-10 text-base sm:text-lg font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
+                  className="flex h-[76px] sm:h-[82px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-8 sm:px-10 text-base sm:text-lg font-extrabold tracking-tight text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
                   data-testid="cta-button"
                 >
                   <span>Unlock Full Video</span>
@@ -163,8 +163,36 @@ export function UnpurchasedHomepage({
                   <ArrowRight size={20} strokeWidth={2.4} />
                 </button>
 
+                <a
+                  href={storefrontContent.product.whopCheckoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-[70px] sm:h-[76px] w-full items-center justify-center gap-3 rounded-full border-2 border-[var(--accent)] bg-[var(--surface-strong)]/95 px-7 text-sm sm:text-base font-extrabold tracking-tight text-[var(--foreground)] backdrop-blur-md transition-colors duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)] active:scale-[0.98]"
+                >
+                  <Ticket size={19} strokeWidth={2.4} className="shrink-0 text-[var(--accent-strong)]" />
+                  <span>Get Access via Whop · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
+                  <ArrowUpRight size={18} strokeWidth={2.4} />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={openRedeem}
+                  className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)]/85 px-6 text-xs sm:text-sm font-bold text-[var(--accent-strong)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)] active:scale-[0.98]"
+                >
+                  <KeyRound size={15} />
+                  <span>Already Have a Whop Code? Enter Code</span>
+                </button>
+
                 <div className="flex items-center justify-between px-2 text-[11px] font-semibold text-[var(--muted)]">
-                  <span>{storefrontContent.product.billing}</span>
+                  <a
+                    href={storefrontContent.product.paymentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 transition hover:text-[var(--accent-strong)]"
+                  >
+                    <Zap size={12} className="text-[var(--accent-strong)]" />
+                    <span>Pay Direct Crypto</span>
+                  </a>
                   <a
                     href="#about-course"
                     className="flex items-center gap-1 text-[var(--foreground)] transition hover:text-[var(--accent-strong)]"
@@ -172,47 +200,14 @@ export function UnpurchasedHomepage({
                     <span>Watch Free Preview</span>
                     <Play size={12} fill="currentColor" />
                   </a>
-                </div>
-
-                <a
-                  href={storefrontContent.product.paymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-strong)]/80 py-2.5 px-4 text-xs font-bold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98]"
-                >
-                  <Zap size={14} className="fill-[var(--accent-strong)] text-[var(--accent-strong)]" />
-                  <span>Direct Crypto (Blunt)</span>
-                  <ArrowUpRight size={14} strokeWidth={2.4} />
-                </a>
-
-                <a
-                  href={storefrontContent.product.whopCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/85 py-2.5 px-4 text-xs font-bold text-[var(--foreground)] backdrop-blur-md transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98]"
-                >
-                  <Ticket size={14} className="text-[var(--accent-strong)]" />
-                  <span>No crypto? Get Whop Access Code</span>
-                  <ArrowUpRight size={14} strokeWidth={2.4} />
-                </a>
-
-                <div className="flex items-center justify-between px-2 text-[11px] font-semibold text-[var(--muted)]">
-                  <button
-                    type="button"
-                    onClick={openRedeem}
-                    className="inline-flex items-center gap-1 text-[var(--accent-strong)] transition hover:underline"
-                  >
-                    <KeyRound size={12} />
-                    <span>Enter Access Code</span>
-                  </button>
                   <a
                     href={storefrontContent.product.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 transition hover:text-[var(--accent-strong)]"
+                    className="flex items-center gap-1 transition hover:text-[var(--accent-strong)]"
                   >
                     <Instagram size={12} />
-                    <span>DM {storefrontContent.product.instagramHandle}</span>
+                    <span>{storefrontContent.product.instagramHandle}</span>
                   </a>
                 </div>
               </div>
@@ -281,25 +276,35 @@ export function UnpurchasedHomepage({
                   ))}
                 </ul>
 
-                <div className="mt-8 border-t border-[var(--line)] pt-6">
-                  <button
-                    type="button"
-                    onClick={openCheckout}
-                    className="flex h-[72px] sm:h-[76px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-8 text-base font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
+                <div className="mt-8 space-y-3 border-t border-[var(--line)] pt-6">
+                  <a
+                    href={storefrontContent.product.whopCheckoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-[74px] sm:h-[78px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-8 text-base sm:text-lg font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)]"
                   >
-                    <Zap size={20} fill="currentColor" />
-                    <span>Unlock Full Video (${storefrontContent.product.priceUsd.toFixed(2)})</span>
-                  </button>
+                    <Ticket size={20} strokeWidth={2.4} />
+                    <span>Get Access via Whop · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
+                    <ArrowUpRight size={19} strokeWidth={2.4} />
+                  </a>
                   <button
                     type="button"
                     onClick={openRedeem}
-                    className="mt-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 text-xs font-bold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
+                    className="flex h-[58px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 text-sm font-bold text-[var(--foreground)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)]"
                   >
-                    <KeyRound size={15} className="text-[var(--accent-strong)]" />
-                    <span>Have a Whop Access Code? Enter Code</span>
+                    <KeyRound size={16} className="text-[var(--accent-strong)]" />
+                    <span>Already Have a Code? Enter Code</span>
                   </button>
-                  <p className="mt-3 text-center text-xs text-[var(--muted)]">
-                    Pay with Crypto, or grab a $22.30 Access Code on Whop (Card, Apple Pay, Google Pay, M-Pesa).
+                  <button
+                    type="button"
+                    onClick={openCheckout}
+                    className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--background)] px-6 text-xs font-bold text-[var(--muted)] transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--foreground)]"
+                  >
+                    <Zap size={14} className="text-[var(--accent-strong)]" />
+                    <span>Or Pay Direct Crypto (${storefrontContent.product.priceUsd.toFixed(2)})</span>
+                  </button>
+                  <p className="pt-1 text-center text-xs text-[var(--muted)]">
+                    Whop supports Card, Apple Pay, Google Pay &amp; M-Pesa · Crypto supported via Blunt.cash.
                   </p>
                 </div>
               </div>
@@ -518,36 +523,26 @@ export function UnpurchasedHomepage({
 
             <div className="flex w-full flex-col items-center gap-3 sm:w-auto">
               <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-                <button
-                  type="button"
-                  onClick={openCheckout}
-                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-10 text-base sm:text-lg font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] sm:w-auto"
-                >
-                  <span>Unlock Now · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
-                  <ArrowRight size={20} strokeWidth={2.4} />
-                </button>
-
-                <a
-                  href={storefrontContent.product.paymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface-strong)] px-8 text-base font-extrabold text-[var(--foreground)] transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:w-auto"
-                >
-                  <Zap size={18} className="fill-[var(--accent-strong)] text-[var(--accent-strong)]" />
-                  <span>Pay Direct Crypto</span>
-                  <ArrowUpRight size={18} strokeWidth={2.4} />
-                </a>
-
                 <a
                   href={storefrontContent.product.whopCheckoutUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-8 text-base font-extrabold text-[var(--foreground)] transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:w-auto"
+                  className="flex h-[78px] sm:h-[84px] w-full items-center justify-center gap-3 rounded-full bg-[var(--accent)] px-10 text-base sm:text-lg font-extrabold text-[var(--accent-ink)] transition-colors duration-200 active:scale-[0.98] hover:bg-[var(--accent-strong)] sm:w-auto"
                 >
-                  <Ticket size={18} className="text-[var(--accent-strong)]" />
-                  <span>Get Whop Code</span>
-                  <ArrowUpRight size={18} strokeWidth={2.4} />
+                  <Ticket size={20} strokeWidth={2.4} />
+                  <span>Get Access via Whop · ${storefrontContent.product.priceUsd.toFixed(2)}</span>
+                  <ArrowUpRight size={20} strokeWidth={2.4} />
                 </a>
+
+                <button
+                  type="button"
+                  onClick={openCheckout}
+                  className="flex h-[76px] sm:h-[80px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--surface-strong)] px-8 text-base font-extrabold text-[var(--foreground)] transition-all duration-200 hover:border-[var(--accent)] hover:text-[var(--accent-strong)] active:scale-[0.98] sm:w-auto"
+                >
+                  <Zap size={18} className="fill-[var(--accent-strong)] text-[var(--accent-strong)]" />
+                  <span>Crypto / Other</span>
+                  <ArrowRight size={18} strokeWidth={2.4} />
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[var(--muted)]">

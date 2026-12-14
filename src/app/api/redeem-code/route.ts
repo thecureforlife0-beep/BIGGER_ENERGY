@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { redeemAccessCode } from '@/lib/access-codes/store';
-import { enforceRateLimit } from '@/lib/rate-limit';
+import { isRateLimited, rateLimitResponse, recordRateLimitHit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const REDEEM_RL = {
+  namespace: 'redeem-code-v2',
+  maxRequests: 15,
+  windowSeconds: 120,
+};
 
 const BodySchema = z.object({
   code: z.string().trim().min(4, 'Enter your full access code.').max(128),
@@ -13,17 +19,15 @@ const BodySchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const rateLimited = await enforceRateLimit(req, {
-      namespace: 'redeem-code',
-      maxRequests: 10,
-      windowSeconds: 600,
-    });
-    if (rateLimited) return rateLimited;
+    if (await isRateLimited(req, REDEEM_RL)) {
+      return rateLimitResponse(REDEEM_RL.windowSeconds);
+    }
 
     const body = await req.json().catch(() => null);
     const parsed = BodySchema.safeParse(body);
 
     if (!parsed.success) {
+      await recordRateLimitHit(req, REDEEM_RL);
       return NextResponse.json(
         {
           ok: false,
@@ -39,6 +43,7 @@ export async function POST(req: NextRequest) {
     );
 
     if (!result.ok || !result.token || !result.courseId) {
+      await recordRateLimitHit(req, REDEEM_RL);
       return NextResponse.json(
         { ok: false, error: result.error ?? 'Could not redeem access code.' },
         { status: result.status || 400 },
