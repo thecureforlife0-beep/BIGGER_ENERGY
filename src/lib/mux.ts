@@ -77,7 +77,8 @@ export function getLessonMedia(): LessonMediaResponse {
   const primaryKeys = {
     keyId: process.env.MUX_SIGNING_KEY_ID,
     privateKey: process.env.MUX_PRIVATE_KEY,
-    playbackId: process.env.MUX_PLAYBACK_ID || storefrontContent.course.fullVideoPlaybackId,
+    playbackId:
+      process.env.MUX_PLAYBACK_ID || 'tNGocfMgHTDM2201au01Q9mtKRc02qN8tkfUFcvFY01NOEo',
     envName: 'primary',
   };
 

@@ -29,6 +29,22 @@ class LocalDevInMemoryRedis {
     return 'OK';
   }
 
+  async incr(key: string): Promise<number> {
+    const current = await this.get<number | string>(key);
+    const next = (Number(current) || 0) + 1;
+    const existing = this.store.get(key);
+    this.store.set(key, { value: next, expiresAt: existing?.expiresAt });
+    return next;
+  }
+
+  async expire(key: string, seconds: number): Promise<number> {
+    const existing = this.store.get(key);
+    if (!existing) return 0;
+    existing.expiresAt = Date.now() + seconds * 1000;
+    this.store.set(key, existing);
+    return 1;
+  }
+
   async del(key: string): Promise<number> {
     return this.store.delete(key) ? 1 : 0;
   }

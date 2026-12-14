@@ -6,6 +6,9 @@ export const storefrontContent = {
     reviewsCount: 1302,
     rating: 4.7,
     paymentUrl: 'https://pay.blunt.cash/buy/bigger-energy',
+    whopCheckoutUrl:
+      process.env.NEXT_PUBLIC_WHOP_CHECKOUT_URL ||
+      'https://whop.com/biggerenergy/men-s-health-attraction-mastery-class/',
     instagramHandle: '@bigger_chad',
     instagramUrl: 'https://www.instagram.com/bigger_chad/',
   },
@@ -35,9 +38,6 @@ export const storefrontContent = {
     teaserPlaybackId:
       process.env.NEXT_PUBLIC_MUX_TEASER_PLAYBACK_ID ||
       'ac3dvpgq7mCwBZaa7eQQd7EhtvlFzc5xEY9j3c02W4DE',
-    fullVideoPlaybackId:
-      process.env.MUX_PLAYBACK_ID ||
-      'tNGocfMgHTDM2201au01Q9mtKRc02qN8tkfUFcvFY01NOEo',
     teaserThumbnailUrl: '/images/teaser-thumbnail.png',
     heroImageSunset: '/images/hero-4.png',
   },
