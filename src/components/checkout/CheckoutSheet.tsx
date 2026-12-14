@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AntechamberModal, CheckoutPhase } from '@/components/AntechamberModal';
+import { AntechamberModal, CheckoutPhase, SheetTab } from '@/components/AntechamberModal';
 import { BluntEmbed } from '@/components/checkout/BluntEmbed';
 
 interface CheckoutSheetProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: SheetTab;
+  initialCode?: string;
 }
 
 interface OrderData {
@@ -19,7 +21,7 @@ interface OrderData {
 
 const SESSION_KEY = 'chad_kermit_order_session';
 
-export function CheckoutSheet({ isOpen, onClose }: CheckoutSheetProps) {
+export function CheckoutSheet({ isOpen, onClose, initialTab = 'pay', initialCode = '' }: CheckoutSheetProps) {
   const [phase, setPhase] = useState<CheckoutPhase>('idle');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -165,6 +167,8 @@ export function CheckoutSheet({ isOpen, onClose }: CheckoutSheetProps) {
       email={email}
       onEmailChange={setEmail}
       emailError={emailError}
+      initialTab={initialTab}
+      initialCode={initialCode}
       embedSlot={
         orderData ? (
           <BluntEmbed
