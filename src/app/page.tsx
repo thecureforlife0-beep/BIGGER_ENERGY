@@ -42,8 +42,18 @@ export default async function HomePage({ searchParams }: HomeProps) {
 
   const redeemValue = resolvedSearchParams?.redeem;
   const codeValue = resolvedSearchParams?.code;
-  const autoOpenRedeem = redeemValue === '1' || redeemValue === 'true';
-  const initialCode = typeof codeValue === 'string' ? codeValue : '';
+  const paymentValue = resolvedSearchParams?.payment ?? resolvedSearchParams?.payment_id;
+  const membershipValue = resolvedSearchParams?.membership ?? resolvedSearchParams?.membership_id;
+  const whopRedirectId =
+    typeof membershipValue === 'string'
+      ? membershipValue
+      : typeof paymentValue === 'string'
+        ? paymentValue
+        : '';
+
+  const initialCode = typeof codeValue === 'string' ? codeValue : whopRedirectId;
+  const autoOpenRedeem =
+    redeemValue === '1' || redeemValue === 'true' || Boolean(initialCode);
 
   return <UnpurchasedHomepage autoOpenRedeem={autoOpenRedeem} initialCode={initialCode} />;
 }

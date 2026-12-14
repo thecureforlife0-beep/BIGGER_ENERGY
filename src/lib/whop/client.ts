@@ -77,7 +77,9 @@ function matchesConfiguredProductOrCompany(payload: Record<string, unknown>): bo
   const productObj = payload.product as Record<string, unknown> | undefined;
   const companyObj = payload.company as Record<string, unknown> | undefined;
   const productId = String(payload.product_id ?? productObj?.id ?? '').trim();
-  const companyId = String(payload.company_id ?? companyObj?.id ?? '').trim();
+  const companyId = String(
+    payload.company_id ?? payload.account_id ?? companyObj?.id ?? '',
+  ).trim();
 
   if (expectedProductId && productId && productId !== expectedProductId) {
     return false;
@@ -89,7 +91,56 @@ function matchesConfiguredProductOrCompany(payload: Record<string, unknown>): bo
 }
 
 /**
- * Verifies a Whop membership ID (`mem_...`), payment ID (`pay_...`), or license key
+ * Fallback email resolver when a Whop webhook omits `customer_email` / `user.email`.
+ */
+export async function fetchWhopEmailFallback(ids: {
+  paymentId?: string;
+  membershipId?: string;
+  userId?: string;
+}): Promise<string> {
+  const apiKey = process.env.WHOP_API_KEY?.trim();
+  if (!apiKey) return '';
+
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    Accept: 'application/json',
+  };
+
+  const tryFetch = async (path: string): Promise<Record<string, unknown> | null> => {
+    try {
+      const res = await fetch(`${WHOP_API_BASE}${path}`, { headers, cache: 'no-store' });
+      if (!res.ok) return null;
+      return (await res.json()) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  };
+
+  if (ids.paymentId?.startsWith('pay_')) {
+    const pay = await tryFetch(`/payments/${encodeURIComponent(ids.paymentId)}`);
+    const userObj = pay?.user as Record<string, unknown> | undefined;
+    const email = String(pay?.customer_email ?? userObj?.email ?? '').trim();
+    if (email) return email;
+  }
+
+  if (ids.membershipId?.startsWith('mem_')) {
+    const mem = await tryFetch(`/memberships/${encodeURIComponent(ids.membershipId)}`);
+    const userObj = mem?.user as Record<string, unknown> | undefined;
+    const email = String(userObj?.email ?? mem?.email ?? '').trim();
+    if (email) return email;
+  }
+
+  if (ids.userId?.startsWith('user_')) {
+    const usr = await tryFetch(`/users/${encodeURIComponent(ids.userId)}`);
+    const email = String(usr?.email ?? '').trim();
+    if (email) return email;
+  }
+
+  return '';
+}
+
+/**
+ * Verifies a Whop membership ID (`mem_...`) or payment ID (`pay_...`)
  * against the live Whop v1 API when a buyer pastes their Whop receipt/pass ID directly.
  */
 export async function verifyWhopPassWithApi(rawCode: string): Promise<WhopVerificationResult> {
@@ -104,7 +155,7 @@ export async function verifyWhopPassWithApi(rawCode: string): Promise<WhopVerifi
     Accept: 'application/json',
   };
 
-  // 1. Direct membership ID lookup (`mem_...`) or direct resource retrieval
+  // 1. Direct membership ID lookup (`mem_...`)
   if (/^mem_[A-Za-z0-9]+$/.test(trimmed)) {
     try {
       const res = await fetch(`${WHOP_API_BASE}/memberships/${encodeURIComponent(trimmed)}`, {
@@ -143,14 +194,24 @@ export async function verifyWhopPassWithApi(rawCode: string): Promise<WhopVerifi
         const status = String(pay.status ?? '').toLowerCase();
         const substatus = String(pay.substatus ?? '').toLowerCase();
         if (
-          (status === 'paid' || status === 'succeeded' || substatus === 'succeeded') &&
+          (status === 'paid' ||
+            status === 'succeeded' ||
+            status === 'completed' ||
+            substatus === 'succeeded') &&
           matchesConfiguredProductOrCompany(pay)
         ) {
           const userObj = pay.user as Record<string, unknown> | undefined;
+          const membershipObj = pay.membership as Record<string, unknown> | undefined;
           return {
             valid: true,
-            whopRef: String(pay.id ?? trimmed),
-            email: typeof userObj?.email === 'string' ? userObj.email : undefined,
+            // Prefer canonical membership ID if present so webhook + redirect share claim key
+            whopRef: String(membershipObj?.id ?? pay.membership_id ?? pay.id ?? trimmed),
+            email:
+              typeof pay.customer_email === 'string'
+                ? pay.customer_email
+                : typeof userObj?.email === 'string'
+                  ? userObj.email
+                  : undefined,
           };
         }
       }

@@ -58,6 +58,7 @@ export const AntechamberModal = ({
   const [redeemError, setRedeemError] = useState<string | null>(null);
   const [paymegateLoading, setPaymegateLoading] = useState(false);
   const [paymegateError, setPaymegateError] = useState<string | null>(null);
+  const autoRedeemedCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -75,6 +76,42 @@ export const AntechamberModal = ({
       return () => window.clearTimeout(timer);
     }
   }, [isOpen, activeTab]);
+
+  // Auto-verify once when Whop redirect appends ?payment=pay_... or ?membership=mem_...
+  useEffect(() => {
+    const trimmed = initialCode.trim();
+    if (
+      !isOpen ||
+      activeTab !== 'redeem' ||
+      !/^(pay|mem)_[A-Za-z0-9]+$/.test(trimmed) ||
+      autoRedeemedCodeRef.current === trimmed
+    ) {
+      return;
+    }
+    autoRedeemedCodeRef.current = trimmed;
+    setRedeemLoading(true);
+    setRedeemError(null);
+    void fetch('/api/redeem-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: trimmed }),
+    })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || 'Could not verify this Whop order yet. Check your email for your BEW- code.');
+        }
+        window.location.assign(data.redirectUrl || `/my-course/${storefrontContent.course.id}`);
+      })
+      .catch((err) => {
+        setRedeemError(
+          err instanceof Error
+            ? err.message
+            : 'Could not verify Whop redirect automatically. Paste your emailed access code below.',
+        );
+        setRedeemLoading(false);
+      });
+  }, [isOpen, activeTab, initialCode]);
 
   const handleRedeemCode = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -468,7 +505,7 @@ export const AntechamberModal = ({
                   Paste your code from Whop.com
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                  Enter the access code you received after checking out on Whop (e.g. <code className="font-mono text-[var(--foreground)]">BE-XXXX-XXXX-XXXX</code>) to unlock the full 11-minute video immediately.
+                  Just paid on Whop? Check your email (including Spam/Promotions) for your 1-click button or <code className="font-mono text-[var(--foreground)]">BEW-...</code> code, or paste your <code className="font-mono text-[var(--foreground)]">BE-...</code> / <code className="font-mono text-[var(--foreground)]">mem_...</code> pass below to unlock instantly.
                 </p>
 
                 <div className="mt-4">
@@ -486,7 +523,8 @@ export const AntechamberModal = ({
                     placeholder="BE-XXXX-XXXX-XXXX"
                     value={accessCode}
                     onChange={(e) => {
-                      setAccessCode(e.target.value.toUpperCase());
+                      const val = e.target.value;
+                      setAccessCode(/^(mem|pay)_/i.test(val.trim()) ? val.trim() : val.toUpperCase());
                       if (redeemError) setRedeemError(null);
                     }}
                     disabled={redeemLoading}

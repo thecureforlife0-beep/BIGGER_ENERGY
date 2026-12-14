@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyWhopWebhookSignature, type WhopWebhookEvent } from '@/lib/whop/client';
+import {
+  fetchWhopEmailFallback,
+  verifyWhopWebhookSignature,
+  type WhopWebhookEvent,
+} from '@/lib/whop/client';
 import {
   claimPaymentEvent,
   markEventDone,
@@ -19,13 +23,39 @@ function extractEmail(data: Record<string, unknown>): string {
   const userObj = data.user as Record<string, unknown> | undefined;
   const memberObj = data.member as Record<string, unknown> | undefined;
   const candidate =
+    data.customer_email ??
     userObj?.email ??
     memberObj?.email ??
     data.email ??
-    data.customer_email ??
     data.receipt_email ??
     '';
   return typeof candidate === 'string' ? candidate.trim() : '';
+}
+
+function extractMoney(data: Record<string, unknown>): { amount: number; currency: string } {
+  // Whop API 2026-12+ represents total as { amount: "22.30", currency: "usd", ... }
+  const totalVal = data.total;
+  if (totalVal && typeof totalVal === 'object') {
+    const obj = totalVal as Record<string, unknown>;
+    const amt = Number(obj.amount ?? obj.value ?? Number.NaN);
+    const cur = typeof obj.currency === 'string' ? obj.currency.toLowerCase() : 'usd';
+    if (Number.isFinite(amt)) {
+      return { amount: amt, currency: cur };
+    }
+  }
+
+  const rawNum =
+    typeof data.total === 'number'
+      ? data.total
+      : typeof data.final_amount === 'number'
+        ? data.final_amount
+        : Number(data.total ?? data.final_amount ?? Number.NaN);
+  const cur = typeof data.currency === 'string' ? data.currency.toLowerCase() : 'usd';
+  if (Number.isFinite(rawNum)) {
+    return { amount: rawNum, currency: cur };
+  }
+
+  return { amount: storefrontContent.product.priceUsd, currency: cur };
 }
 
 export async function POST(req: NextRequest) {
@@ -72,12 +102,16 @@ export async function POST(req: NextRequest) {
   }
 
   const membershipObj = data.membership as Record<string, unknown> | undefined;
+  const userObj = data.user as Record<string, unknown> | undefined;
   const membershipId = String(
     membershipObj?.id ??
       data.membership_id ??
       (event.type.startsWith('membership.') ? data.id ?? '' : ''),
   ).trim();
-  const whopRef = membershipId || String(data.id ?? event.id).trim();
+  const paymentId = event.type.startsWith('payment.') ? String(data.id ?? '').trim() : '';
+  const userId = typeof userObj?.id === 'string' ? userObj.id.trim() : '';
+
+  const whopRef = membershipId || paymentId || String(data.id ?? event.id).trim();
   const dedupeKey = `whop_${event.id || whopRef}`;
 
   const first = await claimPaymentEvent(dedupeKey);
@@ -85,15 +119,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true, duplicate: true }, { status: 200 });
   }
 
-  const buyerEmail = extractEmail(data);
+  let buyerEmail = extractEmail(data);
+  if (!buyerEmail) {
+    buyerEmail = await fetchWhopEmailFallback({ paymentId, membershipId, userId });
+  }
+
   const courseId = storefrontContent.course.id;
-  const rawTotal =
-    typeof data.total === 'number'
-      ? data.total
-      : typeof data.final_amount === 'number'
-        ? data.final_amount
-        : storefrontContent.product.priceUsd;
-  const currency = typeof data.currency === 'string' ? data.currency.toLowerCase() : 'usd';
+  const { amount: rawTotal, currency } = extractMoney(data);
   const amountUsd = currency === 'usd' ? rawTotal : storefrontContent.product.priceUsd;
 
   const order = await getOrCreateOrderByPayment(
@@ -144,10 +176,10 @@ export async function POST(req: NextRequest) {
       try {
         await dispatchEmail({
           to: buyerEmail,
-          subject: `Your Bigger Energy Access Code & Private Link`,
+          subject: `Your Bigger Energy Access Code & 1-Click Video Link`,
           html: buildAccessEmailHtml(
             accessUrl,
-            `Your Whop order is confirmed! Click the button below for instant 1-click entry, OR copy your private Access Code: <strong style="font-family: monospace; font-size: 16px; color: #162300; background: #a2e338; padding: 3px 8px; border-radius: 6px;">${escapeHtml(accessCode)}</strong> and redeem it on ${escapeHtml(baseUrl)}.`,
+            `Your Whop payment is confirmed! Click the green button below for instant 1-click access (works for 365 days), OR paste your private Access Code: <strong style="font-family: monospace; font-size: 16px; color: #162300; background: #a2e338; padding: 4px 10px; border-radius: 6px;">${escapeHtml(accessCode)}</strong> at ${escapeHtml(baseUrl)}/?redeem=1.`,
           ),
         });
         await redis.set(`email:sent:${order.id}`, '1', { ex: 60 * 60 * 24 * 400 });
