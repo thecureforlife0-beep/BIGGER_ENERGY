@@ -6,6 +6,7 @@ interface MuxPlaybackTokenOptions {
   playbackId: string;
   keyId: string;
   privateKeyBase64OrPem: string;
+  audience?: 'v' | 't' | 's';
   expirationSeconds?: number;
 }
 
@@ -16,6 +17,7 @@ export function generateMuxPlaybackToken({
   playbackId,
   keyId,
   privateKeyBase64OrPem,
+  audience = 'v',
   expirationSeconds = 3600 * 24, // 24 hours
 }: MuxPlaybackTokenOptions): string {
   const header = {
@@ -27,7 +29,7 @@ export function generateMuxPlaybackToken({
   const now = Math.floor(Date.now() / 1000);
   const payload = {
     sub: playbackId,
-    aud: 'v',
+    aud: audience,
     exp: now + expirationSeconds,
     kid: keyId,
   };
@@ -62,6 +64,8 @@ export interface LessonMediaResponse {
   playbackUrl: string;
   playbackId: string;
   token?: string;
+  thumbnailToken?: string;
+  storyboardToken?: string;
   isDevFallback: boolean;
   format: string;
 }
@@ -101,12 +105,27 @@ export function getLessonMedia(): LessonMediaResponse {
           playbackId: candidate.playbackId,
           keyId: candidate.keyId,
           privateKeyBase64OrPem: candidate.privateKey,
+          audience: 'v',
+        });
+        const thumbnailToken = generateMuxPlaybackToken({
+          playbackId: candidate.playbackId,
+          keyId: candidate.keyId,
+          privateKeyBase64OrPem: candidate.privateKey,
+          audience: 't',
+        });
+        const storyboardToken = generateMuxPlaybackToken({
+          playbackId: candidate.playbackId,
+          keyId: candidate.keyId,
+          privateKeyBase64OrPem: candidate.privateKey,
+          audience: 's',
         });
 
         return {
           playbackUrl: `https://stream.mux.com/${candidate.playbackId}.m3u8?token=${token}`,
           playbackId: candidate.playbackId,
           token,
+          thumbnailToken,
+          storyboardToken,
           isDevFallback: false,
           format: 'hls',
         };

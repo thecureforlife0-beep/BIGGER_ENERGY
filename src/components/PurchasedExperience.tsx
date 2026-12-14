@@ -8,6 +8,8 @@ interface MediaInfo {
   playbackUrl: string;
   playbackId: string;
   token?: string;
+  thumbnailToken?: string;
+  storyboardToken?: string;
   isDevFallback: boolean;
   format: string;
 }
@@ -125,7 +127,7 @@ export function PurchasedExperience({ courseId }: { courseId: string }) {
           <div className="relative aspect-video w-full overflow-hidden bg-black">
             {media.format === 'hls' && media.token ? (
               <iframe
-                src={`https://player.mux.com/${media.playbackId}?token=${media.token}&autoplay=1`}
+                src={`https://player.mux.com/${encodeURIComponent(media.playbackId)}?playback-token=${encodeURIComponent(media.token)}${media.thumbnailToken ? `&thumbnail-token=${encodeURIComponent(media.thumbnailToken)}` : ''}${media.storyboardToken ? `&storyboard-token=${encodeURIComponent(media.storyboardToken)}` : ''}&autoplay=1`}
                 title="Bigger Energy Masterclass Stream"
                 className="h-full w-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
