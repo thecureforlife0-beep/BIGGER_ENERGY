@@ -40,5 +40,10 @@ export default async function HomePage({ searchParams }: HomeProps) {
     return <AccessDenied reason={verification.error} />;
   }
 
-  return <UnpurchasedHomepage />;
+  const redeemValue = resolvedSearchParams?.redeem;
+  const codeValue = resolvedSearchParams?.code;
+  const autoOpenRedeem = redeemValue === '1' || redeemValue === 'true';
+  const initialCode = typeof codeValue === 'string' ? codeValue : '';
+
+  return <UnpurchasedHomepage autoOpenRedeem={autoOpenRedeem} initialCode={initialCode} />;
 }
